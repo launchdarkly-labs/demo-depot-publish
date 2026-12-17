@@ -40,7 +40,7 @@ If the `demo-depot` MCP server is connected, finish the job end to end instead o
 
 1. `publish_instructions` tells you the allowed orgs and the tag command for this depot. `whoami` tells you whether the owner still needs to save a LaunchDarkly token.
 2. `validate_manifest` with demo.yaml (parsed to JSON) and the seed catches contract errors before the tag; `ddu validate` or `scripts/validate_demo.py` still covers Dockerfiles, cover, and code.
-3. Commit, tag (`git tag v0.1.0 && git push origin v0.1.0`), then poll `publish_status` every minute or so: the Actions run takes 2 to 5 minutes, verification about one more. `failed` comes with a reason; fix it, bump the patch version, push the tag again.
+3. Commit, tag (`git tag v0.1.0 && git push origin v0.1.0`), then poll `publish_status` every minute or so: the Actions run takes 2 to 5 minutes, verification about one more. `failed` comes with a reason, and when the demo's task stopped it names the container that exited, its exit code, and its last log lines; fix it, bump the patch version, push the tag again.
 4. When the version is `verified`, `launch_demo` it with a note like "skill check", wait for `get_instance` to report `ready`, open the URL, then `teardown`. `launch_demo` takes an optional `hostLabel` for a custom address; use it only when the user asks for a specific URL (a booth, a slide, a QR code), and expect `HOSTNAME_TAKEN` if a running instance already has that name. Tell the owner the demo is live in the catalog.
 
 Without the MCP server, hand off as before: tell the owner what to confirm and that tagging publishes.
