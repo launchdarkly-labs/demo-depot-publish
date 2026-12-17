@@ -201,8 +201,6 @@ def validate_manifest(root: Path, m: dict, r: Report, allowed_domains: list[str]
             r.err("launchdarkly.project: mode: checkout needs launchdarkly.project.key (the existing project the demo is bound to)")
         if li.get("seed"):
             r.err("launchdarkly.seed: mode: checkout can't have a seed; the project already exists and the depot never creates or deletes it")
-        if li.get("apiToken", "none") != "none":
-            r.err("launchdarkly.apiToken: mode: checkout doesn't issue project-writer tokens for a shared project")
     elif project:
         r.err("launchdarkly.project: only used with mode: checkout")
 
@@ -353,15 +351,15 @@ def validate_seed(root: Path, m: dict, r: Report):
         if not isinstance(created, dict) or created.get("by") not in CREATED_DURING_DEMO_BY:
             r.err(f"seed.createdDuringDemo.by: must be one of {sorted(CREATED_DURING_DEMO_BY)}")
         else:
-            for kind in ("flags", "aiConfigs", "segments"):
+            for kind in ("flags", "aiConfigs", "segments", "metrics"):
                 vals = created.get(kind) or []
                 if not isinstance(vals, list) or not all(isinstance(v, str) and v for v in vals):
                     r.err(f"seed.createdDuringDemo.{kind}: must be a list of keys (or [\"*\"])")
-                elif kind != "segments":
+                elif kind in ("flags", "aiConfigs"):
                     if "*" in vals:
                         wildcard = True
                     keys |= set(vals)
-    for kind in ("flags", "segments", "aiConfigs"):
+    for kind in ("flags", "segments", "aiConfigs", "metrics"):
         seen = set()
         for i, item in enumerate(seed.get(kind) or []):
             k = item.get("key")
@@ -384,7 +382,9 @@ def validate_seed(root: Path, m: dict, r: Report):
                     r.not_client_side.add(k)
             if kind == "segments" and item.get("environment") not in envs:
                 r.err(f"seed.segments[{k}]: environment must be one of {sorted(envs)}")
-        if kind != "segments":
+            if kind == "metrics":
+                check_metric(f"seed.metrics[{k}]", item, r)
+        if kind in ("flags", "aiConfigs"):
             keys |= seen
     return None if wildcard else keys
 
@@ -405,6 +405,47 @@ CREATED_DURING_DEMO_BY = {"github-app", "vega", "terraform", "cli", "api", "pres
 
 CLAUSE_OPS = {"in", "contains", "startsWith", "endsWith", "matches", "lessThan", "lessThanOrEqual", "greaterThan",
               "greaterThanOrEqual", "before", "after", "semVerEqual", "semVerLessThan", "semVerGreaterThan", "segmentMatch"}
+
+
+def check_metric(where: str, m: dict, r: Report):
+    """Custom metrics for guarded rollouts and experiments. Mirrors seedMetricSchema in seed.ts."""
+    if not m.get("name"):
+        r.err(f"{where}.name: required")
+    if m.get("kind", "custom") != "custom":
+        r.err(f"{where}.kind: only custom metrics can be seeded")
+    if not m.get("eventKey"):
+        r.err(f"{where}.eventKey: required")
+    numeric = m.get("isNumeric", False)
+    if not isinstance(numeric, bool):
+        r.err(f"{where}.isNumeric: must be true or false")
+        numeric = False
+    sc = m.get("successCriteria")
+    if sc is not None and sc not in ("HigherThanBaseline", "LowerThanBaseline"):
+        r.err(f"{where}.successCriteria: must be HigherThanBaseline or LowerThanBaseline")
+    if numeric and sc is None:
+        r.err(f"{where}.successCriteria: required for numeric metrics (HigherThanBaseline or LowerThanBaseline)")
+    agg = m.get("unitAggregationType")
+    if agg is not None and agg not in ("average", "sum"):
+        r.err(f"{where}.unitAggregationType: must be average or sum")
+    at = m.get("analysisType")
+    if at is not None and at not in ("mean", "percentile"):
+        r.err(f"{where}.analysisType: must be mean or percentile")
+    pv = m.get("percentileValue")
+    if pv is not None and (not isinstance(pv, int) or isinstance(pv, bool) or not 1 <= pv <= 99):
+        r.err(f"{where}.percentileValue: must be an integer from 1 to 99")
+    if at == "percentile" and pv is None:
+        r.err(f"{where}.percentileValue: required when analysisType is percentile")
+    if not numeric and (m.get("unit") or agg or at == "percentile"):
+        r.err(f"{where}.isNumeric: unit, unitAggregationType, and percentile analysis need isNumeric: true")
+    units = m.get("analysisUnits")
+    if units is not None and (not isinstance(units, list) or not units or not all(isinstance(u, str) and u for u in units)):
+        r.err(f"{where}.analysisUnits: must be a non-empty list of context kinds")
+    ed = m.get("eventDefault")
+    if ed is not None:
+        if not isinstance(ed, dict) or not isinstance(ed.get("disabled", False), bool):
+            r.err(f"{where}.eventDefault: must be {{disabled, value?}}")
+        elif ed.get("value") is not None and ed["value"] != 0:
+            r.err(f"{where}.eventDefault.value: only 0 is supported")
 
 
 def check_rollout(where: str, rollout, nvar: int, r: Report):

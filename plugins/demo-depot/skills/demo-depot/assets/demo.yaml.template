@@ -41,7 +41,8 @@ launchdarkly:
   # mode: checkout                     # demo bound to ONE existing project (GitHub App, Terraform, Vega): no seed,
   # project: { key: my-project, environment: production }   # one SE at a time, checked back in at teardown
   seed: ./ld/seed.json
-  apiToken: none                        # project-writer only if the app changes flags itself
+  apiToken: none                        # project-writer only if the app calls the LaunchDarkly API itself (changes flags,
+                                        # starts a guarded rollout); works with mode: checkout too
   # inject: { sdkKey: SDK_KEY }         # map to the env names the code already reads instead of renaming code
 access:
   default: sso
