@@ -8,7 +8,7 @@
     {
       "name": "demo-depot",
       "source": "./plugins/demo-depot",
-      "description": "The demo-depot skill: make any repo Demo Depot ready (inventory, manifest, seed, validator)."
+      "description": "The demo-depot skill plus the Demo Depot connector: make any repo depot-ready (inventory, manifest, seed, validator), then publish, launch, and tear down from Claude."
     }
   ]
 }

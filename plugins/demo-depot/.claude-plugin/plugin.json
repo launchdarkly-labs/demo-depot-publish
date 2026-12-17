@@ -1,7 +1,7 @@
 {
   "name": "demo-depot",
-  "version": "0.3.9",
-  "description": "Build LaunchDarkly SE demos that are ready to publish to Demo Depot: inventory a repo, write demo.yaml and the seed, validate, and hand off.",
+  "version": "0.3.10",
+  "description": "Make a repo Demo Depot ready and publish it: the demo-depot skill inventories the repo, writes demo.yaml, the LaunchDarkly seed and the talk track, and validates; the bundled Demo Depot connector lets Claude publish, watch verification, launch, and tear down as you.",
   "author": {
     "name": "LaunchDarkly SE Center of Excellence"
   },
