@@ -1,9 +1,8 @@
 {
   "mcpServers": {
     "demo-depot": {
-      "command": "ddu",
-      "args": ["mcp"],
-      "env": {}
+      "type": "http",
+      "url": "https://demodepot.launchdarklydemos.com/mcp"
     }
   }
 }

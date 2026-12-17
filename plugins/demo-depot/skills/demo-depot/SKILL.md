@@ -36,7 +36,7 @@ Either way the result is the same set of files (see *Files to produce*) and the 
 
 ## Publish and watch (with the Demo Depot MCP server)
 
-If the `demo-depot` MCP server is connected, finish the job end to end instead of handing off. It's available two ways: the Claude Code plugin registers `ddu mcp` (needs `ddu auth login` once with a token from the portal's Settings › API tokens), and the depot itself is a remote MCP server at `https://demodepot.launchdarklydemos.com/mcp` (claude.ai / Claude Desktop: Settings › Connectors › Add custom connector; Claude Code: `claude mcp add --transport http demo-depot <that URL>`, then `/mcp` to sign in). Same tools either way.
+If the `demo-depot` MCP server is connected, finish the job end to end instead of handing off. The Claude Code plugin registers it: the depot's remote MCP server at `https://demodepot.launchdarklydemos.com/mcp`. If its tools aren't available, the owner hasn't signed in yet: ask them to run `/mcp`, pick `demo-depot`, and authenticate in the browser (on claude.ai / Claude Desktop it's Settings › Connectors › Add custom connector with that URL). The `ddu` CLI offers the same tools over stdio (`ddu mcp` after `ddu auth login`) for setups without the plugin.
 
 1. `publish_instructions` tells you the allowed orgs and the tag command for this depot. `whoami` tells you whether the owner still needs to save a LaunchDarkly token.
 2. `validate_manifest` with demo.yaml (parsed to JSON) and the seed catches contract errors before the tag; `ddu validate` or `scripts/validate_demo.py` still covers Dockerfiles, cover, and code.

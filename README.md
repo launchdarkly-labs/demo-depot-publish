@@ -14,7 +14,7 @@ Then, in any demo repo: *"Using the demo-depot skill, make this repo ready for D
 
 Using claude.ai instead of Claude Code? Download `demo-depot.skill` from the [latest release](https://github.com/launchdarkly-labs/demo-depot-publish/releases/latest) and add it under Settings → Skills (or ask your admin to enable it for the organization).
 
-**2. The `ddu` CLI** (optional; Node 20+, Docker only for `ddu run`):
+**2. The `ddu` CLI** (optional, for validating and running demos locally; Node 20+, Docker only for `ddu run`):
 
 ```bash
 npm i -g --allow-remote=root https://github.com/launchdarkly-labs/demo-depot-publish/releases/latest/download/demo-depot-cli.tgz
@@ -31,22 +31,13 @@ ddu --help
 
 Re-run the `npm i -g …` line to update. The `--allow-remote=root` flag is for npm 12, which refuses URL installs by default (`EALLOWREMOTE`); older npm ignores it. If npm says `EACCES` on `/usr/local/lib/node_modules`, your Node is system-wide: prefix the command with `sudo`, or give npm a user-owned prefix once (`npm config set prefix ~/.npm-global` and add `~/.npm-global/bin` to your PATH). (Releases before 0.3.0 installed the command as `dd`, which shadowed the Unix `dd` utility; upgrading replaces it with `ddu` and removes the old link.)
 
-**2b. Let Claude drive the depot (MCP).** The plugin also registers a `demo-depot` MCP server that runs through the `ddu` CLI. Once per machine:
+**2b. Let Claude drive the depot (MCP).** The plugin connects Claude Code to the depot's MCP server at `https://demodepot.launchdarklydemos.com/mcp`. Sign in once: run `/mcp` in Claude Code, pick `demo-depot`, choose **Authenticate**, and click **Allow** on the Demo Depot page that opens.
 
-```bash
-ddu auth login        # paste a Demo Depot API token (starts with ddp.), created at https://demodepot.launchdarklydemos.com/settings#api-tokens
-```
+Then Claude can list the catalog, launch and tear down demos, watch a publish, and validate a manifest, all as you. Each connection appears under the portal's Settings › API tokens; revoke it there to disconnect.
 
-That is a Demo Depot token from the portal's **Settings › API tokens**, not your LaunchDarkly API token (which the portal also asks for, in a different section of the same page).
-
-Then Claude can list the catalog, launch and tear down demos, watch a publish, and validate a manifest, all as you. Without the plugin: `claude mcp add demo-depot -- ddu mcp`.
-
-No CLI? The depot is also a remote MCP server at `https://demodepot.launchdarklydemos.com/mcp`:
-
-- **claude.ai / Claude Desktop:** Settings → Connectors → *Add custom connector*, paste the URL, then click **Allow** on the Demo Depot page that opens.
-- **Claude Code:** `claude mcp add --transport http demo-depot https://demodepot.launchdarklydemos.com/mcp`, then `/mcp` to sign in.
-
-Each connection appears under the portal's Settings › API tokens; revoke it there to disconnect.
+- **claude.ai / Claude Desktop:** Settings → Connectors → *Add custom connector*, paste the URL, then click **Allow**.
+- **Without the plugin:** `claude mcp add --transport http demo-depot https://demodepot.launchdarklydemos.com/mcp`, then `/mcp` to sign in.
+- **Through the CLI instead:** `ddu auth login` with a Demo Depot API token (starts with `ddp.`, from Settings › API tokens; not your LaunchDarkly token), then `claude mcp add demo-depot-cli -- ddu mcp`.
 
 **3. Publish.** Your repo must live in `launchdarkly-labs` or `launchdarkly-demos` (any visibility). Tag it:
 
